@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* LIGHT — warm off-white surface, near-black ink, single accent */
+  --surface: 252 249 241;
+  --surface-container: 241 238 230;
+  --surface-container-high: 229 226 219;
+  --ink: 26 26 23;
+  --ink-muted: 90 90 84;
+  --outline: 197 194 184;
+  --accent: 0 71 171;
+  --on-accent: 255 255 255;
+}
+
+.dark {
+  /* DARK — near-black surface, warm white ink, same accent lifted for contrast */
+  --surface: 15 15 13;
+  --surface-container: 24 24 21;
+  --surface-container-high: 34 34 30;
+  --ink: 246 244 236;
+  --ink-muted: 163 161 151;
+  --outline: 58 58 52;
+  --accent: 122 160 255;
+  --on-accent: 10 15 34;
+}
+
+* {
+  border-color: rgb(var(--outline));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: rgb(var(--surface));
+  color: rgb(var(--ink));
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.editorial-rule {
+  border-top: 1px solid rgb(var(--outline));
+}
+
+::selection {
+  background: rgb(var(--accent));
+  color: rgb(var(--on-accent));
+}
