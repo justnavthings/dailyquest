@@ -32,7 +32,7 @@ export default function DashboardPage() {
           {profile?.display_name ? `Welcome back, ${profile.display_name}` : "Welcome back"}
         </p>
         <h1 className="text-display-xl mb-2">
-          NEET
+          DAILY
           <br />
           QUEST
         </h1>

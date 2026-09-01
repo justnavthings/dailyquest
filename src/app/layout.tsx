@@ -3,7 +3,7 @@ import "./globals.css";
 import { ThemeInit } from "@/components/layout/theme-init";
 
 export const metadata: Metadata = {
-  title: "NEET QUEST",
+  title: "DAILY QUEST",
   description: "Your preparation. Your system. Your progress.",
 };
 

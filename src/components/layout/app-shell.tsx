@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop header */}
       <header className="hidden md:flex items-center justify-between px-edge py-6 editorial-rule border-b">
         <Link href="/dashboard" className="text-headline-md leading-none tracking-tightest">
-          NEET<span className="text-accent">.</span>QUEST
+          DAILY<span className="text-accent">.</span>QUEST
         </Link>
         <nav className="flex items-center gap-8">
           {NAV.map((item) => (
@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile header */}
       <header className="md:hidden flex items-center justify-between px-6 py-5 editorial-rule border-b">
         <Link href="/dashboard" className="text-2xl font-black tracking-tightest">
-          NEET<span className="text-accent">.</span>QUEST
+          DAILY<span className="text-accent">.</span>QUEST
         </Link>
         <button
           onClick={toggle}

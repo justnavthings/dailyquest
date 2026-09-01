@@ -1,5 +1,5 @@
 -- ============================================================
--- NEET QUEST — core schema
+-- DAILY QUEST — core schema
 -- Run this in the Supabase SQL editor (or via `supabase db push`)
 -- ============================================================
 

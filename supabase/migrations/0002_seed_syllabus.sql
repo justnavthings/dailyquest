@@ -1,6 +1,6 @@
 -- ============================================================
--- NEET QUEST — syllabus seed data (subjects, units, chapters)
--- Generated from NEET_Syllabus_2026.pdf
+-- DAILY QUEST — syllabus seed data (subjects, units, chapters)
+-- Generated from DAILY_Syllabus_2026.pdf
 -- ============================================================
 
 insert into public.subjects (name, order_index) values

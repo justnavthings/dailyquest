@@ -41,7 +41,7 @@ export default function LoginPage() {
       <div className="flex flex-col justify-between px-8 md:px-edge py-12 md:py-16 border-b md:border-b-0 md:border-r editorial-rule">
         <div>
           <h1 className="text-display-xl">
-            NEET
+            DAILY
             <br />
             QUEST
           </h1>

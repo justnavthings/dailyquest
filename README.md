@@ -1,7 +1,6 @@
-# NEET QUEST
-
-A dynamic study-tracking and daily-planning platform for NEET aspirants — editorial "Kinetic Ledger"
-design system, unlimited study days, tasks + subtasks, full NEET 2026 syllabus tracking, and
+# DAILY QUEST
+A dynamic study-tracking and daily-planning platform for DAILY aspirants — editorial "Kinetic Ledger"
+design system, unlimited study days, tasks + subtasks, full DAILY 2026 syllabus tracking, and
 real-time progress, built on Next.js 15 + Supabase.
 
 ## 1. Create your Supabase project
@@ -19,7 +18,7 @@ real-time progress, built on Next.js 15 + Supabase.
 Open the Supabase **SQL Editor** and run, in order:
 
 1. `supabase/migrations/0001_schema.sql` — tables, RLS policies, triggers.
-2. `supabase/migrations/0002_seed_syllabus.sql` — inserts the full NEET 2026 syllabus
+2. `supabase/migrations/0002_seed_syllabus.sql` — inserts the full DAILY 2026 syllabus
    (Physics/Chemistry/Biology → units → chapters), parsed from the syllabus PDF you provided.
 
 (If you have the Supabase CLI linked instead, `supabase db push` runs both automatically.)
@@ -61,7 +60,7 @@ Supabase's Redirect URLs list (step 1.4).
   auto-complete their parent task when all are done, all writes go straight to Supabase — no
   manual refresh needed.
 - **Daily log**: free-text "what did you actually study" entries per day.
-- **Full syllabus**: Physics/Chemistry/Biology → units → chapters, seeded from your NEET 2026 PDF,
+- **Full syllabus**: Physics/Chemistry/Biology → units → chapters, seeded from your DAILY 2026 PDF,
   expand/collapse per subject and per unit, checkbox-per-chapter, live search.
 - **Progress**: task counts, per-subject task completion, per-subject and total syllabus completion,
   streak tracking.
