@@ -15,13 +15,17 @@ import type {
 
 interface StudyState {
   loading: boolean;
+  loaded: boolean;
+  fetchedAt: number;
+  error: string | null;
   days: StudyDay[];
   tasks: Task[];
   subtasks: Subtask[];
   logs: DailyLog[];
   activeDayId: string | null;
 
-  fetchAll: () => Promise<void>;
+  fetchAll: (options?: { force?: boolean }) => Promise<void>;
+  reset: () => void;
   createNextDay: (title?: string) => Promise<StudyDay | null>;
   setActiveDay: (id: string) => void;
 
@@ -50,46 +54,104 @@ interface StudyState {
   currentStreak: () => number;
 }
 
+let inflight: Promise<void> | null = null;
+let generation = 0;
+
 export const useStudyStore = create<StudyState>((set, get) => ({
   loading: true,
+  loaded: false,
+  fetchedAt: 0,
+  error: null,
   days: [],
   tasks: [],
   subtasks: [],
   logs: [],
   activeDayId: null,
 
-  fetchAll: async () => {
-    set({ loading: true });
-    const supabase = createClient();
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) {
-      set({ loading: false });
-      return;
-    }
+  fetchAll: (options) => {
+    if (get().loaded && !options?.force) return Promise.resolve();
+    if (inflight) return inflight;
 
-    const [{ data: days }, { data: tasks }, { data: logs }] = await Promise.all([
-      supabase.from("study_days").select("*").order("day_number", { ascending: true }),
-      supabase.from("tasks").select("*").order("created_at", { ascending: true }),
-      supabase.from("daily_logs").select("*").order("created_at", { ascending: false }),
-    ]);
+    // Only show the skeleton on the first load; refreshes keep the current data on screen.
+    if (!get().loaded) set({ loading: true, error: null });
 
-    const taskIds = (tasks ?? []).map((t) => t.id);
-    let subtasks: Subtask[] = [];
-    if (taskIds.length) {
-      const { data } = await supabase.from("subtasks").select("*").in("task_id", taskIds);
-      subtasks = (data as Subtask[]) ?? [];
-    }
+    const startedAt = generation;
+    inflight = (async () => {
+      try {
+        const supabase = createClient();
+        const [daysRes, tasksRes, logsRes] = await Promise.all([
+          supabase.from("study_days").select("*").order("day_number", { ascending: true }),
+          supabase.from("tasks").select("*").order("created_at", { ascending: true }),
+          supabase.from("daily_logs").select("*").order("created_at", { ascending: false }),
+        ]);
+        const failed = daysRes.error ?? tasksRes.error ?? logsRes.error;
+        if (failed) throw new Error(failed.message);
 
-    const dayList = (days as StudyDay[]) ?? [];
-    const latest = dayList[dayList.length - 1];
+        const tasks = (tasksRes.data as Task[]) ?? [];
+        let subtasks: Subtask[] = [];
+        if (tasks.length) {
+          const { data, error } = await supabase
+            .from("subtasks")
+            .select("*")
+            .in("task_id", tasks.map((t) => t.id))
+            .order("order_index", { ascending: true })
+            .order("created_at", { ascending: true });
+          if (error) throw new Error(error.message);
+          subtasks = (data as Subtask[]) ?? [];
+        }
 
+        if (startedAt !== generation) return;
+
+        const dayList = (daysRes.data as StudyDay[]) ?? [];
+        const latest = dayList[dayList.length - 1];
+        const currentActive = get().activeDayId;
+
+        set({
+          days: dayList,
+          tasks,
+          subtasks,
+          logs: (logsRes.data as DailyLog[]) ?? [],
+          // keep the day the user is looking at when this is a background refresh
+          activeDayId:
+            currentActive && dayList.some((d) => d.id === currentActive)
+              ? currentActive
+              : latest
+                ? latest.id
+                : null,
+          loading: false,
+          loaded: true,
+          fetchedAt: Date.now(),
+          error: null,
+        });
+      } catch (err) {
+        if (startedAt !== generation) return;
+        // A failed background refresh keeps whatever is already on screen.
+        if (get().loaded) return;
+        set({
+          loading: false,
+          error: err instanceof Error ? err.message : "Could not load your study data.",
+        });
+      } finally {
+        if (startedAt === generation) inflight = null;
+      }
+    })();
+
+    return inflight;
+  },
+
+  reset: () => {
+    generation += 1;
+    inflight = null;
     set({
-      days: dayList,
-      tasks: (tasks as Task[]) ?? [],
-      subtasks,
-      logs: (logs as DailyLog[]) ?? [],
-      activeDayId: latest ? latest.id : null,
-      loading: false,
+      loading: true,
+      loaded: false,
+      fetchedAt: 0,
+      error: null,
+      days: [],
+      tasks: [],
+      subtasks: [],
+      logs: [],
+      activeDayId: null,
     });
   },
 

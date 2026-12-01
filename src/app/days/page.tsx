@@ -1,15 +1,22 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { AppShell } from "@/components/layout/app-shell";
 import { EmptyState } from "@/components/ui/empty-state";
 import { TaskItem } from "@/components/tasks/task-item";
-import { AddTaskPanel } from "@/components/tasks/add-task-panel";
+import { AddTaskPanelSkeleton, DaysSkeleton } from "@/components/skeletons/page-skeletons";
 import { useInitData } from "@/store/use-init-data";
 import { useStudyStore } from "@/store/study-store";
 
+// The task form is only needed after "+ Add Task" is pressed, so it ships in its own chunk.
+const AddTaskPanel = dynamic(
+  () => import("@/components/tasks/add-task-panel").then((m) => m.AddTaskPanel),
+  { ssr: false, loading: () => <AddTaskPanelSkeleton /> }
+);
+
 export default function DaysPage() {
-  const { loading } = useInitData();
+  const { loading, error, retry } = useInitData({ study: true });
   const days = useStudyStore((s) => s.days);
   const tasks = useStudyStore((s) => s.tasks);
   const activeDayId = useStudyStore((s) => s.activeDayId);
@@ -21,7 +28,20 @@ export default function DaysPage() {
   if (loading) {
     return (
       <AppShell>
-        <div className="px-6 md:px-edge py-16 text-label-caps uppercase text-ink-muted">Loading…</div>
+        <DaysSkeleton />
+      </AppShell>
+    );
+  }
+
+  if (error) {
+    return (
+      <AppShell>
+        <EmptyState
+          title={"COULDN'T\nLOAD."}
+          subtitle={"Check your connection\nand try again."}
+          actionLabel="Try Again"
+          onAction={retry}
+        />
       </AppShell>
     );
   }

@@ -18,10 +18,13 @@ real-time progress, built on Next.js 15 + Supabase.
 Open the Supabase **SQL Editor** and run, in order:
 
 1. `supabase/migrations/0001_schema.sql` — tables, RLS policies, triggers.
-2. `supabase/migrations/0002_seed_syllabus.sql` — inserts the full DAILY 2026 syllabus
-   (Physics/Chemistry/Biology → units → chapters), parsed from the syllabus PDF you provided.
+2. `supabase/migrations/0002_seed_syllabus.sql` — the original coarse syllabus seed (one row per
+   unit paragraph). Optional on a brand-new project; 0003 works without it.
+3. `supabase/migrations/0003_detailed_syllabus.sql` — the detailed NEET (UG) 2025 syllabus:
+   50 units, 772 topic-level rows (Physics 270 / Chemistry 264 / Biology 238). Safe to re-run.
+   If you had ticked every row of a unit under the old seed, that whole unit stays completed.
 
-(If you have the Supabase CLI linked instead, `supabase db push` runs both automatically.)
+(If you have the Supabase CLI linked instead, `supabase db push` runs them all automatically.)
 
 ## 3. Configure environment variables
 
@@ -60,8 +63,12 @@ Supabase's Redirect URLs list (step 1.4).
   auto-complete their parent task when all are done, all writes go straight to Supabase — no
   manual refresh needed.
 - **Daily log**: free-text "what did you actually study" entries per day.
-- **Full syllabus**: Physics/Chemistry/Biology → units → chapters, seeded from your DAILY 2026 PDF,
-  expand/collapse per subject and per unit, checkbox-per-chapter, live search.
+- **Full syllabus**: Physics/Chemistry/Biology → units → topics, from the NMC NEET (UG) 2025
+  notice, expand/collapse per subject and per unit, checkbox-per-topic, live search (matches
+  unit names, topic names and the topic's section, e.g. "photosynthesis").
+- **Loading**: skeleton screens per page, data fetched once per session and only for the page
+  that needs it (the syllabus is not downloaded until you open Syllabus or Progress), the task
+  form is code-split, and a retry screen appears if the backend can't be reached.
 - **Progress**: task counts, per-subject task completion, per-subject and total syllabus completion,
   streak tracking.
 - **Dark mode**: two intentionally-designed palettes (not an inversion), persisted to your account.
@@ -79,7 +86,16 @@ Supabase's Redirect URLs list (step 1.4).
 
 ## Notes on the syllabus data
 
-The syllabus PDF you uploaded was scanned/vector text with no extractable text layer, so it was
-OCR'd page by page and parsed into units/chapters preserving the source wording. Spot-check
-`supabase/migrations/0002_seed_syllabus.sql` against the PDF for OCR misreads (a handful of
-special characters/ligatures can slip through OCR) before you rely on it for exam prep.
+`supabase/syllabus_structured.json` is the source of truth. It was transcribed from the text layer
+of the NMC/UGMEB notice dated 14-12-2024 ("Syllabus for NEET UG 2025"), split into one row per
+topic, with obvious typos in the notice corrected (e.g. "morror formula", "Modem periodic law").
+Each topic's section heading is stored in `syllabus_chapters.detail`.
+
+To change the syllabus, edit the JSON and regenerate the migration:
+
+```bash
+node supabase/generate-syllabus-migration.mjs
+```
+
+then run `0003_detailed_syllabus.sql` again. Topics are matched by name inside their unit, so
+progress on topics you did not rename is kept.

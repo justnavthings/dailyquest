@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
+import { ProfileSkeleton } from "@/components/skeletons/page-skeletons";
+import { useSessionStore } from "@/store/session-store";
 import { useInitData } from "@/store/use-init-data";
 import { useThemeStore } from "@/store/theme-store";
 import { createClient } from "@/lib/supabase/client";
@@ -15,10 +17,16 @@ export default function ProfilePage() {
   const [name, setName] = useState(profile?.display_name ?? "");
   const [saving, setSaving] = useState(false);
 
+  // The profile arrives after the first render, so fill the field once it does.
+  const savedName = profile?.display_name ?? "";
+  useEffect(() => {
+    setName(savedName);
+  }, [savedName]);
+
   if (loading) {
     return (
       <AppShell>
-        <div className="px-6 md:px-edge py-16 text-label-caps uppercase text-ink-muted">Loading…</div>
+        <ProfileSkeleton />
       </AppShell>
     );
   }
@@ -27,7 +35,9 @@ export default function ProfilePage() {
     if (!profile) return;
     setSaving(true);
     const supabase = createClient();
-    await supabase.from("profiles").update({ display_name: name }).eq("id", profile.id);
+    const { error } = await supabase.from("profiles").update({ display_name: name }).eq("id", profile.id);
+    // keep the cached profile in step so the dashboard greeting updates without a reload
+    if (!error) useSessionStore.getState().setProfile({ ...profile, display_name: name });
     setSaving(false);
   };
 

@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { AppShell } from "@/components/layout/app-shell";
+import { DashboardSkeleton } from "@/components/skeletons/page-skeletons";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useInitData } from "@/store/use-init-data";
 import { useStudyStore } from "@/store/study-store";
 
 export default function DashboardPage() {
-  const { profile, loading } = useInitData();
+  const { profile, loading, error, retry } = useInitData({ study: true });
   const days = useStudyStore((s) => s.days);
   const tasks = useStudyStore((s) => s.tasks);
   const overallProgress = useStudyStore((s) => s.overallProgress);
@@ -20,7 +22,20 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <AppShell>
-        <div className="px-6 md:px-edge py-16 text-label-caps uppercase text-ink-muted">Loading…</div>
+        <DashboardSkeleton />
+      </AppShell>
+    );
+  }
+
+  if (error) {
+    return (
+      <AppShell>
+        <EmptyState
+          title={"COULDN'T\nLOAD."}
+          subtitle={"Check your connection\nand try again."}
+          actionLabel="Try Again"
+          onAction={retry}
+        />
       </AppShell>
     );
   }

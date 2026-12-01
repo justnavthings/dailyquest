@@ -1,6 +1,8 @@
 "use client";
 
 import { AppShell } from "@/components/layout/app-shell";
+import { ProgressSkeleton } from "@/components/skeletons/page-skeletons";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useInitData } from "@/store/use-init-data";
 import { useStudyStore } from "@/store/study-store";
 import { useSyllabusStore } from "@/store/syllabus-store";
@@ -23,18 +25,31 @@ function Bar({ label, percent }: { label: string; percent: number }) {
 }
 
 export default function ProgressPage() {
-  const { loading } = useInitData();
+  const { loading, error, retry } = useInitData({ study: true, syllabus: true });
   const tasks = useStudyStore((s) => s.tasks);
   const days = useStudyStore((s) => s.days);
   const subjectProgress = useStudyStore((s) => s.subjectProgress);
-  const totalPercent = useSyllabusStore((s) => s.totalPercent);
+  const totalPercent = useSyllabusStore((s) => s.totalPercent());
   const subjects = useSyllabusStore((s) => s.subjects);
   const subjectPercent = useSyllabusStore((s) => s.subjectPercent);
 
   if (loading) {
     return (
       <AppShell>
-        <div className="px-6 md:px-edge py-16 text-label-caps uppercase text-ink-muted">Loading…</div>
+        <ProgressSkeleton />
+      </AppShell>
+    );
+  }
+
+  if (error) {
+    return (
+      <AppShell>
+        <EmptyState
+          title={"COULDN'T\nLOAD."}
+          subtitle={"Check your connection\nand try again."}
+          actionLabel="Try Again"
+          onAction={retry}
+        />
       </AppShell>
     );
   }
@@ -84,7 +99,7 @@ export default function ProgressPage() {
         <section>
           <div className="flex items-baseline justify-between mb-8">
             <h2 className="text-headline-md">SYLLABUS PROGRESS</h2>
-            <span className="text-numeric-display text-3xl">{totalPercent()}%</span>
+            <span className="text-numeric-display text-3xl">{totalPercent}%</span>
           </div>
           {subjects.map((s) => (
             <Bar key={s.id} label={s.name} percent={subjectPercent(s.id)} />

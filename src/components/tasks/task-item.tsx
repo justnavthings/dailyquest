@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useStudyStore } from "@/store/study-store";
 import type { Task } from "@/types/database";
@@ -12,7 +12,13 @@ export function TaskItem({ task }: { task: Task }) {
   const toggleSubtask = useStudyStore((s) => s.toggleSubtask);
   const addSubtask = useStudyStore((s) => s.addSubtask);
   const deleteTask = useStudyStore((s) => s.deleteTask);
-  const subtasks = useStudyStore((s) => s.subtasks.filter((st) => st.task_id === task.id));
+  // Select the raw array and derive below — a selector that returns a fresh
+  // array each call never settles and re-renders in a loop on zustand v5.
+  const allSubtasks = useStudyStore((s) => s.subtasks);
+  const subtasks = useMemo(
+    () => allSubtasks.filter((st) => st.task_id === task.id),
+    [allSubtasks, task.id]
+  );
 
   const submitSubtask = (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,11 +31,12 @@ export function TaskItem({ task }: { task: Task }) {
     <div className="editorial-rule border-b py-4">
       <div className="flex items-start gap-4 group">
         <div className="pt-1">
-          <Checkbox checked={task.is_completed} onChange={() => toggleTask(task.id)} />
+          <Checkbox checked={task.is_completed} onChange={() => toggleTask(task.id)} label={task.title} />
         </div>
         <div className="flex-1 min-w-0">
           <button
             onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
             className={`text-left w-full text-lg font-medium ${
               task.is_completed ? "line-through text-ink-muted" : "text-ink"
             }`}
@@ -59,7 +66,7 @@ export function TaskItem({ task }: { task: Task }) {
         <div className="mt-4 ml-9 space-y-2">
           {subtasks.map((st) => (
             <div key={st.id} className="flex items-center gap-3">
-              <Checkbox size="sm" checked={st.is_completed} onChange={() => toggleSubtask(st.id)} />
+              <Checkbox size="sm" checked={st.is_completed} onChange={() => toggleSubtask(st.id)} label={st.title} />
               <span className={`text-sm ${st.is_completed ? "line-through text-ink-muted" : ""}`}>
                 {st.title}
               </span>
