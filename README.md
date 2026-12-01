@@ -24,6 +24,10 @@ Open the Supabase **SQL Editor** and run, in order:
    50 units, 772 topic-level rows (Physics 270 / Chemistry 264 / Biology 238). Safe to re-run.
    If you had ticked every row of a unit under the old seed, that whole unit stays completed.
 
+4. `supabase/migrations/0004_api_grants.sql` — explicit table grants for the API role.
+
+Brand-new project? Paste `supabase/setup_new_project.sql` once instead (0001 + 0003 + 0004).
+
 (If you have the Supabase CLI linked instead, `supabase db push` runs them all automatically.)
 
 ## 3. Configure environment variables
