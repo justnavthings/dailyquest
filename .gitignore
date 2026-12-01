@@ -1,5 +1,20 @@
+# dependencies and build output
 node_modules
 .next
-.env.local
+*.tsbuildinfo
+
+# secrets and local settings
+.env*
+!.env.local.example
+*.pem
+*.key
+
+# local tool folders
+.vercel
+supabase/.temp
+.claude
+
+# junk
 .DS_Store
 npm-debug.log*
+*.log
